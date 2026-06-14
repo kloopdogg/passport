@@ -184,6 +184,12 @@ export async function downloadPassportCard() {
 }
 
 // Public
+/** URL that serves a stamp definition's image (PNG) from blob storage. */
+export function stampImageUrl(stampId: string): string {
+  const baseUrl = import.meta.env.VITE_API_BASE || 'http://localhost:8000/api';
+  return `${baseUrl}/stamps/${stampId}/image`;
+}
+
 export async function listPublicStamps() {
   const response = await fetch(`${API_BASE}/stamps`);
   if (!response.ok) throw new Error(`Failed to list stamps: ${response.status}`);
