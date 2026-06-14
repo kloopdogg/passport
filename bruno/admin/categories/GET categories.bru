@@ -1,0 +1,20 @@
+meta {
+  name: list categories
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/categories
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

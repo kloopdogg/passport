@@ -1,0 +1,33 @@
+meta {
+  name: patch stamp
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/stamps/{{stampId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "Updated Title",
+    "is_active": true
+  }
+}
+
+vars:pre-request {
+  stampId: f398932d-9c7b-4aca-87c6-d83a6d47366a
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isDefined
+  res.body.title: isDefined
+  res.body.is_active: isDefined
+}

@@ -1,0 +1,27 @@
+meta {
+  name: get architect passport
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/manager/architects/:architectId/passport
+  body: none
+  auth: bearer
+}
+
+params:path {
+  architectId: c2906ec1-ee1d-477a-820e-79d9e9b2610e
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.architect.display_name: isDefined
+  res.body.active_stamp_count: isDefined
+  res.body.tier.name: isDefined
+  res.body.awards: isArray
+}

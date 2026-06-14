@@ -1,0 +1,32 @@
+meta {
+  name: patch category
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/categories/{{categoryId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Cloud",
+    "color_hex": "#0078D4"
+  }
+}
+
+vars:pre-request {
+  categoryId: 6bce70b2-166f-4293-9d3b-eea8a0096559
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isDefined
+  res.body.name: isDefined
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "l3sNynxhZUQ=",
+  "success": true,
+  "projectFilePath": "/Users/scott/Projects/passport/db/Passport.sqlproj",
+  "expectedPackageFiles": [
+    "/Users/scott/.nuget/packages/microsoft.netframework.referenceassemblies/1.0.0/microsoft.netframework.referenceassemblies.1.0.0.nupkg.sha512",
+    "/Users/scott/.nuget/packages/microsoft.netframework.referenceassemblies.net45/1.0.0/microsoft.netframework.referenceassemblies.net45.1.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

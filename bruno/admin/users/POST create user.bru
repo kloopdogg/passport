@@ -1,0 +1,32 @@
+meta {
+  name: create user
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "entra_oid": "aaaaaaaa-0000-0000-0000-000000000003",
+    "email": "raja@test.com",
+    "display_name": "Raja",
+    "role": "architect",
+    "manager_id": "4f77876e-ffd4-46b8-b2f1-2ec74398b5cf"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+  res.body.email: isDefined
+  res.body.role: isDefined
+}

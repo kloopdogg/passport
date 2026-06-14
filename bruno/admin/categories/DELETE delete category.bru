@@ -1,0 +1,23 @@
+meta {
+  name: delete category
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/categories/{{categoryId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+vars:pre-request {
+  categoryId: 6bce70b2-166f-4293-9d3b-eea8a0096559
+}
+
+assert {
+  res.status: eq 204
+}

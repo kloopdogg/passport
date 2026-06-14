@@ -1,0 +1,36 @@
+meta {
+  name: award stamp
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/manager/awards
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "architect_id": "{{architectId}}",
+    "stamp_id": "{{stampId}}",
+    "verifier": "Scott Klueppel",
+    "notes": "Certificate shared"
+  }
+}
+
+vars:pre-request {
+  architectId: c2906ec1-ee1d-477a-820e-79d9e9b2610e
+  stampId: 17ad7d0e-54b7-4581-9e19-a20b96b9b18c
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+  res.body.verifier: isDefined
+  res.body.awarded_at: isDefined
+}

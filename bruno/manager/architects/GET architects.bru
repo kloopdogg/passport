@@ -1,0 +1,23 @@
+meta {
+  name: list architects
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/manager/architects
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+  res.body[0].display_name: isDefined
+  res.body[0].active_stamp_count: isDefined
+  res.body[0].tier.name: isDefined
+}

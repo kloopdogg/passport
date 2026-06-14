@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetDatabaseName>passport-prod</TargetDatabaseName>
+    <TargetConnectionString>Server=$(AZURE_SQL_SERVER).database.windows.net;Database=passport-prod;Authentication=ActiveDirectoryMsi;Encrypt=True;</TargetConnectionString>
+    <DeployScriptFileName>Passport.sql</DeployScriptFileName>
+    <BlockOnPossibleDataLoss>True</BlockOnPossibleDataLoss>
+    <DropObjectsNotInSource>False</DropObjectsNotInSource>
+    <CreateNewDatabase>False</CreateNewDatabase>
+    <ScriptDatabaseOptions>True</ScriptDatabaseOptions>
+    <IncludeTransactionalScripts>True</IncludeTransactionalScripts>
+  </PropertyGroup>
+</Project>

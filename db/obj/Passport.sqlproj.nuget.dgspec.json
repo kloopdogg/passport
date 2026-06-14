@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "restore": {
+    "/Users/scott/Projects/passport/db/Passport.sqlproj": {}
+  },
+  "projects": {
+    "/Users/scott/Projects/passport/db/Passport.sqlproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/scott/Projects/passport/db/Passport.sqlproj",
+        "projectName": "Passport",
+        "projectPath": "/Users/scott/Projects/passport/db/Passport.sqlproj",
+        "packagesPath": "/Users/scott/.nuget/packages/",
+        "outputPath": "/Users/scott/Projects/passport/db/obj/",
+        "projectStyle": "PackageReference",
+        "skipContentFileWrite": true,
+        "UsingMicrosoftNETSdk": false,
+        "configFilePaths": [
+          "/Users/scott/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net45"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net45": {
+            "projectReferences": {}
+          }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net45": {
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.0, )"
+            }
+          }
+        }
+      }
+    }
+  }
+}

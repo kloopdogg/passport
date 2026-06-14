@@ -1,0 +1,9 @@
+/Users/scott/Projects/passport/db/bin/Debug/Passport.dacpac
+/Users/scott/Projects/passport/db/obj/Debug/Passport.dll
+/Users/scott/Projects/passport/db/obj/Debug/Passport.pdb
+/Users/scott/Projects/passport/db/bin/Debug/Passport.dll
+/Users/scott/Projects/passport/db/bin/Debug/Passport.pdb
+/Users/scott/Projects/passport/db/obj/Debug/Model.xml
+/Users/scott/Projects/passport/db/obj/Debug/refactor.xml
+/Users/scott/Projects/passport/db/obj/Debug/postdeploy.sql
+/Users/scott/Projects/passport/db/obj/Debug/predeploy.sql

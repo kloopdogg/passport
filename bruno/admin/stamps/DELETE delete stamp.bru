@@ -1,0 +1,23 @@
+meta {
+  name: delete stamp
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/stamps/{{stampId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+vars:pre-request {
+  stampId: f398932d-9c7b-4aca-87c6-d83a6d47366a
+}
+
+assert {
+  res.status: eq 204
+}

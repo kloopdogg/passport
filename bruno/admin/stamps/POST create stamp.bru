@@ -1,0 +1,34 @@
+meta {
+  name: create stamp
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/admin/stamps
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipart-form {
+  category_id: {{categoryId}}
+  title: Azure Fundamentals
+  description: Demonstrates foundational Azure knowledge
+  award_criteria: Complete AZ-900 or equivalent project work
+  image: @file(/Users/scott/Projects/passport/docs/images/az-900.png)
+}
+
+vars:pre-request {
+  categoryId: 6bce70b2-166f-4293-9d3b-eea8a0096559
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+  res.body.title: isDefined
+  res.body.image_blob_path: isDefined
+}

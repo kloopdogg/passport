@@ -1,0 +1,29 @@
+meta {
+  name: revoke award
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/api/manager/awards/:awardId
+  body: json
+  auth: bearer
+}
+
+params:path {
+  awardId: 11ba747a-5cd9-463e-87af-ba885a6258fa
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "reason": "Awarded in error"
+  }
+}
+
+assert {
+  res.status: eq 204
+}

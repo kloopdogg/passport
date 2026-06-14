@@ -1,0 +1,21 @@
+meta {
+  name: download passport card
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/passport/card
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: eq image/png
+  res.headers["content-disposition"]: contains attachment
+}

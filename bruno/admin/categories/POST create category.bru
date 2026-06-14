@@ -1,0 +1,29 @@
+meta {
+  name: create category
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/admin/categories
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Cloud",
+    "color_hex": "#0078D4"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+  res.body.name: isDefined
+  res.body.color_hex: isDefined
+}

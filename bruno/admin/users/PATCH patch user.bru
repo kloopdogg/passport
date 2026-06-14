@@ -1,0 +1,31 @@
+meta {
+  name: patch user
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{userId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "is_active": true
+  }
+}
+
+vars:pre-request {
+  userId: 4f77876e-ffd4-46b8-b2f1-2ec74398b5cf
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isDefined
+  res.body.is_active: isDefined
+}
