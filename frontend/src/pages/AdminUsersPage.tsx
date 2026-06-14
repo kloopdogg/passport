@@ -15,6 +15,7 @@ export function AdminUsersPage() {
     email: '',
     display_name: '',
     role: 'architect' as const,
+    manager_id: '',
   });
 
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -49,7 +50,16 @@ export function AdminUsersPage() {
   async function handleProvision() {
     try {
       setError(null);
-      await provisionUser(provisionForm);
+      const payload: any = {
+        entra_oid: provisionForm.entra_oid,
+        email: provisionForm.email,
+        display_name: provisionForm.display_name,
+        role: provisionForm.role,
+      };
+      if (provisionForm.role === 'architect' && provisionForm.manager_id) {
+        payload.manager_id = provisionForm.manager_id;
+      }
+      await provisionUser(payload);
       setSuccess('User provisioned successfully');
       setShowProvisionModal(false);
       setProvisionForm({
@@ -57,6 +67,7 @@ export function AdminUsersPage() {
         email: '',
         display_name: '',
         role: 'architect',
+        manager_id: '',
       });
       await loadUsers();
       setTimeout(() => setSuccess(null), 3000);
@@ -89,7 +100,7 @@ export function AdminUsersPage() {
     }
   }
 
-  const managers = users.filter(u => u.role === 'manager');
+  const potentialManagers = users.filter(u => u.role === 'manager' || u.role === 'admin');
 
   return (
     <div>
@@ -212,13 +223,26 @@ export function AdminUsersPage() {
           <Field label="Role">
             <Select
               value={provisionForm.role}
-              onChange={e => setProvisionForm({ ...provisionForm, role: e.target.value as any })}
+              onChange={e => setProvisionForm({ ...provisionForm, role: e.target.value as any, manager_id: '' })}
             >
               <option value="architect">Architect</option>
               <option value="manager">Manager</option>
               <option value="admin">Admin</option>
             </Select>
           </Field>
+          {provisionForm.role === 'architect' && (
+            <Field label="Assigned Manager (Optional)">
+              <Select
+                value={provisionForm.manager_id}
+                onChange={e => setProvisionForm({ ...provisionForm, manager_id: e.target.value })}
+              >
+                <option value="">— Unassigned —</option>
+                {potentialManagers.map(m => (
+                  <option key={m.id} value={m.id}>{m.display_name}</option>
+                ))}
+              </Select>
+            </Field>
+          )}
         </div>
       </Modal>
 
@@ -256,7 +280,7 @@ export function AdminUsersPage() {
                   onChange={e => setEditForm({ ...editForm, manager_id: e.target.value })}
                 >
                   <option value="">— Unassigned —</option>
-                  {managers.map(m => (
+                  {potentialManagers.map(m => (
                     <option key={m.id} value={m.id}>{m.display_name}</option>
                   ))}
                 </Select>
