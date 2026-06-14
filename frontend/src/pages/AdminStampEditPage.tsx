@@ -7,6 +7,7 @@ import {
   createStamp,
   patchStamp,
   deleteStamp,
+  stampImageUrl,
 } from '../api/client';
 import type { Stamp, Category } from '../types';
 
@@ -56,8 +57,8 @@ export function AdminStampEditPage() {
             award_criteria: foundStamp.award_criteria,
             color_hex_override: foundStamp.color_hex_override || '',
           });
-          // Load existing image for preview
-          setImagePreview(foundStamp.image_blob_path);
+          // Load existing image for preview via the API image endpoint
+          setImagePreview(stampImageUrl(foundStamp.id));
         }
       } else {
         // For create, set default category to first available
