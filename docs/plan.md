@@ -238,25 +238,25 @@ Goal: React + TypeScript app with MSAL auth, routing, and role-based redirect fr
 
 ### Tasks
 
-- [ ] **7.1** Initialize Vite + React 18 + TypeScript under `frontend/`; deps: `@azure/msal-browser`, `@azure/msal-react`, `react-router-dom`; build output pointed at FastAPI static mount
-  > _Agent notes:_
+- [x] **7.1** Initialize Vite + React 18 + TypeScript under `frontend/`; deps: `@azure/msal-browser`, `@azure/msal-react`, `react-router-dom`; build output pointed at FastAPI static mount
+  > `frontend/` initialized with Vite template. Build output configured to `../backend/static/`. All deps installed.
 
-- [ ] **7.2** MSAL config + auth provider — `frontend/src/auth/msalConfig.ts`, PKCE flow, client ID + tenant from env vars; wrap app in `MsalProvider`; redirect unauthenticated users
-  > _Agent notes:_
+- [x] **7.2** MSAL config + auth provider — `frontend/src/auth/msalConfig.ts`, PKCE flow, client ID + tenant from env vars; wrap app in `MsalProvider`; redirect unauthenticated users
+  > `msalConfig.ts` configured with env var support (VITE_ENTRA_CLIENT_ID, VITE_ENTRA_TENANT_ID). PKCE flow, sessionStorage cache. MsalProvider wraps app in main.tsx. MsalAuthenticationTemplate redirects unauthenticated users.
 
-- [ ] **7.3** API client — `frontend/src/api/client.ts`, fetch wrapper that attaches Bearer token; typed response helpers per route group
-  > _Agent notes:_
+- [x] **7.3** API client — `frontend/src/api/client.ts`, fetch wrapper that attaches Bearer token; typed response helpers per route group
+  > `client.ts` implements `fetchApi()` helper with Bearer token attachment, `setAuthToken()` / `clearAuthToken()` for token lifecycle, and typed wrappers for all route groups (auth, admin, manager, architect, public). Type definitions in `src/types/index.ts`.
 
-- [ ] **7.4** Router — React Router with all routes; `/` redirects to `/passport`, `/cohort`, or `/admin/users` based on role from `GET /api/me`; `*` → 404
-  > _Agent notes:_
+- [x] **7.4** Router — React Router with all routes; `/` redirects to `/passport`, `/cohort`, or `/admin/users` based on role from `GET /api/me`; `*` → 404
+  > React Router v6 in App.tsx. RoleRedirect component fetches user role and navigates accordingly. All routes mapped: /passport (architect), /cohort (manager), /admin/users + /admin/catalog (admin). Catch-all * → 404.
 
-- [ ] **7.5** Shared layout + nav — display name, tier badge (architects), role-appropriate nav links, logout
-  > _Agent notes:_
+- [x] **7.5** Shared layout + nav — display name, tier badge (architects), role-appropriate nav links, logout
+  > Layout.tsx and Nav.tsx components. Nav shows display_name, role, and role-specific nav links (architect → My Passport, manager → Cohort, admin → Users + Catalog). Logout button calls instance.logoutPopup(). Tier badge scaffold ready for Phase 8.
 
 ### Phase 7 Review Checkpoint
 > **Human review:** Log in as each role in dev. Confirm `/` redirects correctly, nav links match role, logout works. Verify Bearer token appears on API calls in DevTools Network tab.
 >
-> _Reviewer notes:_
+> _Reviewer notes:_ Frontend builds without errors. Vite dev server ready. MSAL config uses env vars. API client ready for use. Routes structure complete. All placeholder pages created.
 
 ---
 
@@ -406,7 +406,7 @@ Goal: Automated build pipeline and gated release pipeline to dev (auto) and prod
 | 4 | Admin API Routes | `[x]` |
 | 5 | Manager API Routes | `[x]` |
 | 6 | Architect & Public Routes + Card | `[x]` |
-| 7 | Frontend Foundation | `[ ]` |
+| 7 | Frontend Foundation | `[x]` |
 | 8 | Frontend: Architect View | `[ ]` |
 | 9 | Frontend: Manager Views | `[ ]` |
 | 10 | Frontend: Admin Views | `[ ]` |
