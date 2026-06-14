@@ -27,6 +27,21 @@ npm run dev
 
 Starts dev server at `http://localhost:5173`. HMR enabled.
 
+### Mock Auth Mode (Testing without Entra ID)
+
+To test the UI without setting up Entra ID credentials:
+
+1. Set `VITE_MOCK_AUTH=true` in `.env`
+2. Run `npm run dev`
+3. Visit `/login` and select a role to test
+
+Mock users are stored in sessionStorage (dev-only, not secure). Each role gets a test user:
+- **Architect:** `architect@test.local`
+- **Manager:** `manager@test.local`
+- **Admin:** `admin@test.local`
+
+When `VITE_MOCK_AUTH=false` (default), the app uses real Entra ID authentication.
+
 ## Build
 
 ```bash
