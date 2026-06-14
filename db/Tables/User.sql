@@ -5,6 +5,7 @@ CREATE TABLE dbo.[User] (
     display_name NVARCHAR(255) NOT NULL,
     role NVARCHAR(20) NOT NULL,
     manager_id UNIQUEIDENTIFIER NULL,
+    work_location NVARCHAR(10) NULL,
     is_active BIT NOT NULL DEFAULT 1,
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     CONSTRAINT PK_User PRIMARY KEY (id),

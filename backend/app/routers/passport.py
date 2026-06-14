@@ -56,9 +56,10 @@ def get_passport_card(
 
     png = generate_card(
         architect_name=current_user.display_name,
-        tier_name=tier["name"],
+        tier=tier,
         architect_id=str(current_user.id),
         stamp_images=stamp_images,
+        work_location=current_user.work_location,
     )
     return Response(
         content=png,

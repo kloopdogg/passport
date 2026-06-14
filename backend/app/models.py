@@ -24,6 +24,7 @@ class User(Base):
     display_name = Column(String(256), nullable=False)
     role = Column(String(16), nullable=False)
     manager_id = Column(UNIQUEIDENTIFIER, ForeignKey("User.id"), nullable=True)
+    work_location = Column(String(10), nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     is_active = Column(Boolean, nullable=False, default=True)
 

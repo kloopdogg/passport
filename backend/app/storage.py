@@ -38,3 +38,13 @@ def download_blob(blob_path: str) -> bytes:
     client, container = _get_client()
     blob_client = client.get_blob_client(container=container, blob=blob_path)
     return blob_client.download_blob().readall()
+
+
+def download_blob_with_type(blob_path: str) -> tuple[bytes, str]:
+    """Download blob bytes plus its stored content-type (for HTTP serving)."""
+    client, container = _get_client()
+    blob_client = client.get_blob_client(container=container, blob=blob_path)
+    downloader = blob_client.download_blob()
+    settings = getattr(downloader.properties, "content_settings", None)
+    content_type = getattr(settings, "content_type", None) or "application/octet-stream"
+    return downloader.readall(), content_type

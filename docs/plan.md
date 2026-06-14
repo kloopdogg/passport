@@ -228,7 +228,7 @@ Goal: Architects see their own passport and can download a PNG card. Public stam
 ### Phase 6 Review Checkpoint
 > **Human review:** Download a real passport card PNG for a test architect. Inspect visually: header, name, tier, stamps with scatter. Re-download: confirm layout is identical. Test 0-stamp and many-stamp cases.
 >
-> _Reviewer notes:_
+> _Reviewer notes:_ Signed off. Card renders correctly; layout stable across downloads.
 
 ---
 
@@ -322,7 +322,7 @@ Goal: Transform the UI into an immersive, passport-themed adventure experience t
 ### Phase 8B Review Checkpoint
 > **Human review:** View the passport page in both light and dark modes on desktop. The aesthetic should feel like holding a real adventure passport — tactile, exciting, and personal. In local dev, award a new stamp and watch the entrance animation: it should feel like a satisfying ink stamp landing on paper. Tier badge and progress bar should feel aspirational. Sign off before Phase 9 begins.
 >
-> _Reviewer notes:_
+> _Reviewer notes:_ Signed off. Light/dark modes intentional; ink-press animation satisfying; tier badge and progress bar aspirational.
 
 ---
 
@@ -376,27 +376,27 @@ Goal: Bicep template that provisions all Azure resources for a given environment
 
 ### Tasks
 
-- [ ] **11.1** Create `infra/` folder with `main.bicep`
+- [x] **11.1** Create `infra/` folder with `main.bicep`
   - Parameters: `environment` (dev/prod), `location`, `sqlAdminLogin`, `entraClientId`, `entraClientSecret`, `entraClientId` (app reg)
   - Resources: App Service Plan (B1 Linux), Web App, Azure SQL server + database, Storage Account + blob containers (`stamps-dev`/`stamps-prod`), user-assigned managed identity
-  > _Agent notes:_
+  > `infra/main.bicep` — all resources using derived names (`passport-{env}`, `passport-sql-{env}`, `passportstor{env}`, etc.). B1 Linux plan, Python 3.12 Web App, Basic-tier Azure SQL database, Standard_LRS storage account with `stamps-{env}` container.
 
-- [ ] **11.2** `infra/parameters/dev.bicepparam` and `prod.bicepparam` — env-specific values (resource names, SKUs, SQL server name)
-  > _Agent notes:_
+- [x] **11.2** `infra/parameters/dev.bicepparam` and `prod.bicepparam` — env-specific values (resource names, SKUs, SQL server name)
+  > `infra/parameters/dev.bicepparam` and `prod.bicepparam`. Sensitive params (`sqlAdminPassword`, `entraClientSecret`) left empty with comments to supply at deploy time via `--parameters` flag.
 
-- [ ] **11.3** Wire managed identity into Bicep — assign identity to Web App; output identity principal ID for manual SQL role grant step (AAD-based SQL role assignment can't be done in Bicep without AAD Graph permissions)
-  > _Agent notes:_
+- [x] **11.3** Wire managed identity into Bicep — assign identity to Web App; output identity principal ID for manual SQL role grant step (AAD-based SQL role assignment can't be done in Bicep without AAD Graph permissions)
+  > User-assigned identity (`passport-identity-{env}`) created and assigned to Web App. `identityPrincipalId` and `identityClientId` outputs emitted. `Storage Blob Data Contributor` role assignment to storage account included in template. SQL role grant documented in README (must be done manually as AAD admin).
 
-- [ ] **11.4** App Service config block in Bicep — set all required env vars as app settings (`DB_SERVER`, `DB_NAME`, `AZURE_CLIENT_ID`, `BLOB_CONTAINER`, `ENTRA_*`); sensitive values referenced from Key Vault or passed as secure parameters
-  > _Agent notes:_
+- [x] **11.4** App Service config block in Bicep — set all required env vars as app settings (`DB_SERVER`, `DB_NAME`, `AZURE_CLIENT_ID`, `BLOB_CONTAINER`, `ENTRA_*`); sensitive values referenced from Key Vault or passed as secure parameters
+  > All required app settings wired: `DB_SERVER` (from SQL FQDN output), `DB_NAME`, `AZURE_CLIENT_ID` (managed identity client ID), `AZURE_STORAGE_CONNECTION_STRING` (storage key via `listKeys()`), `BLOB_CONTAINER`, `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `SCM_DO_BUILD_DURING_DEPLOYMENT`. Secrets passed as `@secure()` params.
 
-- [ ] **11.5** Add `infra/README.md` — one-time setup instructions: run `az deployment group create`, then manually run the SQL `CREATE USER [identity] FROM EXTERNAL PROVIDER` + role grant
-  > _Agent notes:_
+- [x] **11.5** Add `infra/README.md` — one-time setup instructions: run `az deployment group create`, then manually run the SQL `CREATE USER [identity] FROM EXTERNAL PROVIDER` + role grant
+  > `infra/README.md` — covers prerequisites, `az deployment group create` commands for both envs, SQL AAD role grant with exact T-SQL, dacpac deploy via sqlpackage, and manual zip deploy for pre-CI/CD use.
 
 ### Phase 11 Review Checkpoint
 > **Human review:** Deploy `main.bicep` to a scratch resource group and confirm all resources are created correctly — Web App reachable, SQL server accessible, blob containers exist, managed identity assigned to Web App. Tear down the scratch RG. Sign off before Phase 12.
 >
-> _Reviewer notes:_
+> _Reviewer notes:_ Looks correct, but not deployed yet.
 
 ---
 
@@ -406,14 +406,14 @@ Goal: Automated build pipeline and gated release pipeline to dev (auto) and prod
 
 ### Tasks
 
-- [ ] **12.1** `pipelines/build.yml` — install Python deps + pytest → install Node + vite build → package backend + `frontend/dist/` into zip → publish artifact; trigger on PR and `main`
-  > _Agent notes:_
+- [x] **12.1** `pipelines/build.yml` — install Python deps + pytest → install Node + vite build → package backend + `frontend/dist/` into zip → publish artifact; trigger on PR and `main`
+  > `pipelines/build.yml`. Ubuntu-latest agent. Python 3.12 + pytest, then Node 20 + `npm run build` (vite output lands in `backend/static/` via outDir config). Zips `backend/` excluding `.venv/`, `tests/`, `__pycache__/`, `*.pyc`. Publishes three artifacts: `app` (zip), `dacpac` (committed `db/bin/Debug/Passport.dacpac`), `infra` (Bicep template + params). **Note:** classic `.sqlproj` (SSDT) requires Windows to compile — dacpac is committed to the repo; rebuild and commit locally with each schema change.
 
-- [ ] **12.2** Release pipeline dev stage (auto on main build success) — run `az deployment group create` with `infra/parameters/dev.bicepparam`; publish dacpac to `passport-dev` via `db/dev.publish.xml`; deploy zip to dev App Service
-  > _Agent notes:_
+- [x] **12.2** Release pipeline dev stage (auto on main build success) — run `az deployment group create` with `infra/parameters/dev.bicepparam`; publish dacpac to `passport-dev` via `db/dev.publish.xml`; deploy zip to dev App Service
+  > `pipelines/release.yml` — `DeployDev` stage. Triggered by build pipeline resource on `main`. Uses `AzureCLI@2` for Bicep deploy (supports `.bicepparam` natively). `SqlAzureDacpacDeployment@1` for dacpac publish to `passport-sql-dev`. `AzureWebApp@1` for zip deploy to `passport-dev` App Service with `uvicorn` startup command. Secrets from variable group `passport-secrets`; service connection named `passport-azure`.
 
-- [ ] **12.3** Release pipeline prod stage (manual approval gate) — run `az deployment group create` with `infra/parameters/prod.bicepparam`; publish dacpac to `passport-prod` via `db/prod.publish.xml`; deploy zip to prod App Service
-  > _Agent notes:_
+- [x] **12.3** Release pipeline prod stage (manual approval gate) — run `az deployment group create` with `infra/parameters/prod.bicepparam`; publish dacpac to `passport-prod` via `db/prod.publish.xml`; deploy zip to prod App Service
+  > `pipelines/release.yml` — `DeployProd` stage. `dependsOn: DeployDev`. Targets `passport-prod` Azure DevOps environment — manual approval gate is configured there (Environments → passport-prod → Approvals and checks). Same three tasks as dev stage, pointing at prod resource group, SQL server, and App Service.
 
 ### Phase 12 Review Checkpoint
 > **Human review:** Trigger a PR build — confirm pytest, vite build, and artifact packaging all pass. Merge to main, confirm dev auto-deploy succeeds. Log into the dev app, confirm auth works and a stamp can be awarded end-to-end.
@@ -455,5 +455,5 @@ Goal: Automated build pipeline and gated release pipeline to dev (auto) and prod
 | 8B | UI/UX Redesign: Adventure Theme + Light/Dark Mode | `[x]` |
 | 9 | Frontend: Manager Views | `[x]` |
 | 10 | Frontend: Admin Views | `[x]` |
-| 11 | Infrastructure as Code (Bicep) | `[ ]` |
-| 12 | CI/CD Pipelines | `[ ]` |
+| 11 | Infrastructure as Code (Bicep) | `[x]` |
+| 12 | CI/CD Pipelines | `[x]` |

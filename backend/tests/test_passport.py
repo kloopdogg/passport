@@ -316,3 +316,64 @@ def test_list_stamps_returns_active_only():
     assert resp.status_code == 200
     titles = [s["title"] for s in resp.json()]
     assert "Active Stamp" in titles
+
+
+# ---------------------------------------------------------------------------
+# GET /api/stamps/{id}/image (public)
+# ---------------------------------------------------------------------------
+
+
+def test_stamp_image_served_with_content_type():
+    stamp = _make_stamp()
+
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = stamp
+
+    with TestClient(app) as client:
+        with patch(
+            "app.routers.public_stamps.download_blob_with_type",
+            return_value=(b"\x89PNG\r\n\x1a\nFAKE", "image/png"),
+        ):
+            app.dependency_overrides[get_db] = lambda: db
+            try:
+                resp = client.get(f"/api/stamps/{uuid.uuid4()}/image")  # no auth
+            finally:
+                app.dependency_overrides.clear()
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "image/png"
+    assert resp.content.startswith(b"\x89PNG")
+
+
+def test_stamp_image_404_when_stamp_missing():
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+
+    with TestClient(app) as client:
+        app.dependency_overrides[get_db] = lambda: db
+        try:
+            resp = client.get(f"/api/stamps/{uuid.uuid4()}/image")
+        finally:
+            app.dependency_overrides.clear()
+
+    assert resp.status_code == 404
+
+
+def test_stamp_image_404_when_blob_unavailable():
+    stamp = _make_stamp()
+
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = stamp
+
+    with TestClient(app) as client:
+        with patch(
+            "app.routers.public_stamps.download_blob_with_type",
+            side_effect=Exception("no storage"),
+        ):
+            app.dependency_overrides[get_db] = lambda: db
+            try:
+                resp = client.get(f"/api/stamps/{uuid.uuid4()}/image")
+            finally:
+                app.dependency_overrides.clear()
+
+    assert resp.status_code == 404

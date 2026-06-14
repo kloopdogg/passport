@@ -1,0 +1,17 @@
+meta {
+  name: get stamp image
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/stamps/{{stampId}}/image
+  body: none
+  auth: none
+}
+
+docs {
+  Serves a stamp definition's image (PNG) from blob storage. Public, looked up
+  by id regardless of is_active. Set the `stampId` env/var to a real stamp id.
+  Returns 404 if the stamp or its blob is missing.
+}

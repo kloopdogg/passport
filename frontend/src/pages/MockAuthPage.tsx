@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { setAuthToken } from '../api/client';
+import { Button, Card, ThemeToggle } from '../components/ui';
 
 const mockUsers = {
   architect: {
@@ -29,61 +30,60 @@ const mockUsers = {
   },
 };
 
+type Role = keyof typeof mockUsers;
+
 export function MockAuthPage() {
   const navigate = useNavigate();
-  const [selectedRole, setSelectedRole] = useState<'architect' | 'manager' | 'admin'>('architect');
+  const [selectedRole, setSelectedRole] = useState<Role>('architect');
 
   function handleLogin() {
-    const mockToken = `mock-token-${selectedRole}`;
-    setAuthToken(mockToken);
-
-    const user = mockUsers[selectedRole];
-    sessionStorage.setItem('mock_user', JSON.stringify(user));
-
+    setAuthToken(`mock-token-${selectedRole}`);
+    sessionStorage.setItem('mock_user', JSON.stringify(mockUsers[selectedRole]));
     navigate('/');
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '400px', margin: '4rem auto', textAlign: 'center' }}>
-      <h1>Mock Auth (Dev Mode)</h1>
-      <p style={{ color: '#666', marginBottom: '2rem' }}>
-        Select a role to test the UI without Entra ID
-      </p>
+    <div className="auth-screen">
+      <Card raised className="auth-card">
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
+          <ThemeToggle />
+        </div>
+        <div className="brand__seal" aria-hidden="true" style={{ margin: '0 auto 1rem' }}>✦</div>
+        <span className="eyebrow">Dev mode</span>
+        <h1>Choose your traveler</h1>
+        <p className="muted" style={{ marginTop: '0.4rem' }}>
+          Select a role to explore the UI without Entra ID.
+        </p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
-        {(Object.keys(mockUsers) as Array<'architect' | 'manager' | 'admin'>).map((role) => (
-          <label key={role} style={{ display: 'flex', gap: '0.5rem', cursor: 'pointer' }}>
-            <input
-              type="radio"
-              name="role"
-              value={role}
-              checked={selectedRole === role}
-              onChange={(e) => setSelectedRole(e.target.value as 'architect' | 'manager' | 'admin')}
-            />
-            <span>
-              <strong>{role.charAt(0).toUpperCase() + role.slice(1)}</strong>
-              <div style={{ fontSize: '0.85em', color: '#666' }}>
-                {mockUsers[role].display_name}
-              </div>
-            </span>
-          </label>
-        ))}
-      </div>
+        <div className="role-options">
+          {(Object.keys(mockUsers) as Role[]).map((role) => (
+            <label
+              key={role}
+              className={`role-option${selectedRole === role ? ' is-selected' : ''}`}
+            >
+              <input
+                type="radio"
+                name="role"
+                value={role}
+                checked={selectedRole === role}
+                onChange={() => setSelectedRole(role)}
+              />
+              <span>
+                <strong style={{ color: 'var(--text-h)' }}>
+                  {role.charAt(0).toUpperCase() + role.slice(1)}
+                </strong>
+                <div className="muted" style={{ fontSize: 'var(--fs-sm)' }}>
+                  {mockUsers[role].display_name}
+                </div>
+              </span>
+            </label>
+          ))}
+        </div>
 
-      <button
-        onClick={handleLogin}
-        style={{
-          padding: '0.75rem 1.5rem',
-          fontSize: '1rem',
-          cursor: 'pointer',
-          backgroundColor: '#0066cc',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-        }}
-      >
-        Login
-      </button>
+        <Button onClick={handleLogin} style={{ width: '100%' }}>
+          Enter
+        </Button>
+      </Card>
     </div>
   );
 }

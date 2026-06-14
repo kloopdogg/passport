@@ -45,20 +45,48 @@ export interface Award {
   awarded_at: string;
 }
 
-export interface Passport {
-  architect_id: string;
-  active_stamp_count: number;
+export interface TierInfo {
   tier: number;
-  tier_name: string;
-  next_tier: number | null;
-  min_stamps_for_next_tier: number | null;
-  awards: Award[];
+  name: string;
+  min_stamps: number;
+  next_tier: TierInfo | null;
+}
+
+export interface CategoryInStamp {
+  id: string;
+  name: string;
+  color_hex: string;
+}
+
+export interface StampInPassport {
+  id: string;
+  title: string;
+  description: string;
+  image_blob_path: string;
+  color_hex_override: string | null;
+  category: CategoryInStamp;
+}
+
+export interface AwardInPassport {
+  id: string;
+  stamp: StampInPassport;
+  verifier: string;
+  notes: string | null;
+  awarded_at: string;
+  awarded_by: string;
+}
+
+export interface PassportData {
+  architect: User;
+  active_stamp_count: number;
+  tier: TierInfo;
+  awards: AwardInPassport[];
 }
 
 export interface ArchitectSummary {
   id: string;
   display_name: string;
+  email: string;
   active_stamp_count: number;
-  tier: number;
-  tier_name: string;
+  tier: TierInfo;
 }

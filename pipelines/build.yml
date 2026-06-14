@@ -1,0 +1,87 @@
+# Build pipeline — runs on every PR and every push to main.
+# Produces three artifacts consumed by release.yml:
+#   app      — backend/ zipped (includes vite-built frontend in static/)
+#   dacpac   — db/bin/Debug/Passport.dacpac (committed; rebuild locally when schema changes)
+#   infra    — infra/ (Bicep template + parameter files)
+#
+# Note: the classic .sqlproj format (SSDT) requires Windows+VS to compile.
+# The dacpac is committed to the repo and used directly. When schema changes:
+#   1. Build locally (VS Code MSSQL extension or sqlpackage)
+#   2. Commit db/bin/Debug/Passport.dacpac in the same PR as the schema change.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  # ── Python / Backend ──────────────────────────────────────────────────────
+  - task: UsePythonVersion@0
+    displayName: Use Python 3.12
+    inputs:
+      versionSpec: "3.12"
+
+  - script: pip install -e ".[dev]"
+    displayName: Install Python deps
+    workingDirectory: backend
+
+  - script: pytest
+    displayName: Run tests
+    workingDirectory: backend
+
+  # ── Node / Frontend ───────────────────────────────────────────────────────
+  - task: NodeTool@0
+    displayName: Use Node 20
+    inputs:
+      versionSpec: "20.x"
+
+  - script: npm ci
+    displayName: Install Node deps
+    workingDirectory: frontend
+
+  - script: npm run build
+    displayName: Build frontend
+    workingDirectory: frontend
+    # vite outDir is ../backend/static/ — output lands inside backend/
+
+  # ── Package ───────────────────────────────────────────────────────────────
+  - task: ArchiveFiles@2
+    displayName: Package backend + frontend
+    inputs:
+      rootFolderOrFile: backend
+      includeRootFolder: false
+      archiveType: zip
+      archiveFile: $(Build.ArtifactStagingDirectory)/passport.zip
+      replaceExistingArchive: true
+      exclude: |
+        **/.venv/**
+        **/__pycache__/**
+        **/*.pyc
+        **/tests/**
+
+  # ── Publish artifacts ─────────────────────────────────────────────────────
+  - task: PublishBuildArtifacts@1
+    displayName: Publish app artifact
+    inputs:
+      pathToPublish: $(Build.ArtifactStagingDirectory)/passport.zip
+      artifactName: app
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish dacpac artifact
+    inputs:
+      pathToPublish: db/bin/Debug/Passport.dacpac
+      artifactName: dacpac
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish infra artifact
+    inputs:
+      pathToPublish: infra
+      artifactName: infra

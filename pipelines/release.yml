@@ -1,0 +1,156 @@
+# Release pipeline — triggered automatically when the build pipeline succeeds on main.
+#
+# Stages:
+#   DeployDev  — auto on main build success
+#   DeployProd — waits for manual approval (configure in Azure DevOps:
+#                Environments → passport-prod → Approvals and checks)
+#
+# Required setup before first run:
+#   1. Azure service connection named "passport-azure" in Project Settings → Service connections
+#      (ARM, subscription-scoped, used for Bicep, SQL, and Web App tasks)
+#   2. Variable group "passport-secrets" in Pipelines → Library with:
+#        SQL_ADMIN_USER       — SQL Server admin login (matches sqlAdminLogin in Bicep)
+#        SQL_ADMIN_PASSWORD   — (secret) SQL Server admin password
+#        ENTRA_TENANT_ID      — Entra ID tenant ID
+#        ENTRA_CLIENT_ID      — Entra app registration client ID
+#        ENTRA_CLIENT_SECRET  — (secret) Entra app registration secret
+#   3. Build pipeline registered in Azure DevOps with display name "Passport - Build"
+#      Update the `source:` value below if the name differs.
+#   4. Environments "passport-dev" and "passport-prod" created in Pipelines → Environments.
+#      Add an approval check to "passport-prod" for the manual gate.
+
+trigger: none
+
+resources:
+  pipelines:
+    - pipeline: build
+      source: "Passport - Build"
+      trigger:
+        branches:
+          include:
+            - main
+
+variables:
+  - group: passport-secrets
+  - name: azureServiceConnection
+    value: passport-azure
+
+stages:
+  # ── Dev ───────────────────────────────────────────────────────────────────
+  - stage: DeployDev
+    displayName: Deploy to Dev
+    variables:
+      resourceGroup: passport-dev-rg
+      webAppName: passport-dev
+      sqlServer: passport-sql-dev.database.windows.net
+      sqlDatabase: passport-dev
+      bicepParams: infra/parameters/dev.bicepparam
+    jobs:
+      - deployment: DeployDev
+        displayName: Deploy dev
+        environment: passport-dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Bicep (dev)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az deployment group create \
+                        --resource-group $(resourceGroup) \
+                        --template-file $(Pipeline.Workspace)/build/infra/main.bicep \
+                        --parameters $(Pipeline.Workspace)/build/infra/parameters/dev.bicepparam \
+                        --parameters \
+                          sqlAdminPassword="$(SQL_ADMIN_PASSWORD)" \
+                          entraClientId="$(ENTRA_CLIENT_ID)" \
+                          entraClientSecret="$(ENTRA_CLIENT_SECRET)" \
+                          entraTenantId="$(ENTRA_TENANT_ID)" \
+                        --mode Incremental
+
+                - task: SqlAzureDacpacDeployment@1
+                  displayName: Deploy schema (dev)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    AuthenticationType: server
+                    ServerName: $(sqlServer)
+                    DatabaseName: $(sqlDatabase)
+                    SqlUsername: $(SQL_ADMIN_USER)
+                    SqlPassword: $(SQL_ADMIN_PASSWORD)
+                    deployType: DacpacTask
+                    DeploymentAction: Publish
+                    DacpacFile: $(Pipeline.Workspace)/build/dacpac/Passport.dacpac
+                    AdditionalArguments: /p:BlockOnPossibleDataLoss=false
+
+                - task: AzureWebApp@1
+                  displayName: Deploy app (dev)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    appType: webAppLinux
+                    appName: $(webAppName)
+                    package: $(Pipeline.Workspace)/build/app/passport.zip
+                    runtimeStack: PYTHON|3.12
+                    startUpCommand: "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  # ── Prod ──────────────────────────────────────────────────────────────────
+  - stage: DeployProd
+    displayName: Deploy to Prod
+    dependsOn: DeployDev
+    variables:
+      resourceGroup: passport-prod-rg
+      webAppName: passport-prod
+      sqlServer: passport-sql-prod.database.windows.net
+      sqlDatabase: passport-prod
+      bicepParams: infra/parameters/prod.bicepparam
+    jobs:
+      - deployment: DeployProd
+        displayName: Deploy prod
+        environment: passport-prod  # manual approval gate configured here in Azure DevOps
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Bicep (prod)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az deployment group create \
+                        --resource-group $(resourceGroup) \
+                        --template-file $(Pipeline.Workspace)/build/infra/main.bicep \
+                        --parameters $(Pipeline.Workspace)/build/infra/parameters/prod.bicepparam \
+                        --parameters \
+                          sqlAdminPassword="$(SQL_ADMIN_PASSWORD)" \
+                          entraClientId="$(ENTRA_CLIENT_ID)" \
+                          entraClientSecret="$(ENTRA_CLIENT_SECRET)" \
+                          entraTenantId="$(ENTRA_TENANT_ID)" \
+                        --mode Incremental
+
+                - task: SqlAzureDacpacDeployment@1
+                  displayName: Deploy schema (prod)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    AuthenticationType: server
+                    ServerName: $(sqlServer)
+                    DatabaseName: $(sqlDatabase)
+                    SqlUsername: $(SQL_ADMIN_USER)
+                    SqlPassword: $(SQL_ADMIN_PASSWORD)
+                    deployType: DacpacTask
+                    DeploymentAction: Publish
+                    DacpacFile: $(Pipeline.Workspace)/build/dacpac/Passport.dacpac
+                    AdditionalArguments: /p:BlockOnPossibleDataLoss=false
+
+                - task: AzureWebApp@1
+                  displayName: Deploy app (prod)
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    appType: webAppLinux
+                    appName: $(webAppName)
+                    package: $(Pipeline.Workspace)/build/app/passport.zip
+                    runtimeStack: PYTHON|3.12
+                    startUpCommand: "uvicorn app.main:app --host 0.0.0.0 --port 8000"

@@ -1,41 +1,40 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useMsal } from '@azure/msal-react';
 import { useEffect, useState } from 'react';
 import { getMe, clearAuthToken } from '../api/client';
 import type { User } from '../types';
+import { Button, ThemeToggle } from './ui';
 
 const mockAuthEnabled = import.meta.env.VITE_MOCK_AUTH === 'true';
+
+const NAV_LINKS: Record<User['role'], { to: string; label: string }[]> = {
+  architect: [{ to: '/passport', label: 'My Passport' }],
+  manager: [{ to: '/cohort', label: 'Cohort' }],
+  admin: [
+    { to: '/admin/users', label: 'Users' },
+    { to: '/admin/catalog', label: 'Catalog' },
+  ],
+};
 
 export function Nav() {
   const { accounts, instance } = useMsal();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (mockAuthEnabled) {
       const mockUserStr = sessionStorage.getItem('mock_user');
-      if (mockUserStr) {
-        setUser(JSON.parse(mockUserStr));
-      }
-      setLoading(false);
-    } else {
-      if (accounts.length > 0) {
-        loadUser();
-      } else {
-        setLoading(false);
-      }
+      if (mockUserStr) setUser(JSON.parse(mockUserStr));
+    } else if (accounts.length > 0) {
+      loadUser();
     }
   }, [accounts]);
 
   async function loadUser() {
     try {
-      const data = await getMe();
-      setUser(data);
+      setUser(await getMe());
     } catch (error) {
       console.error('Failed to load user:', error);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -49,68 +48,46 @@ export function Nav() {
     }
   }
 
-  if (loading) {
-    return <nav style={navStyle}>Loading...</nav>;
-  }
+  const links = user ? NAV_LINKS[user.role] : [];
 
   return (
-    <nav style={navStyle}>
-      <h2>Passport</h2>
+    <header className="app-header">
+      <NavLink to="/" className="brand" aria-label="Passport home">
+        <span className="brand__seal" aria-hidden="true">✦</span>
+        <span>
+          <span className="brand__name">Passport</span>
+          <span className="brand__sub">Field Guide</span>
+        </span>
+      </NavLink>
 
-      {user && (
-        <div style={{ marginBottom: '2rem' }}>
-          <div style={{ marginBottom: '0.5rem' }}>
-            <strong>{user.display_name}</strong>
-            <div style={{ fontSize: '0.85em', color: '#666' }}>{user.role}</div>
+      {links.length > 0 && (
+        <nav className="app-nav">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+
+      <div className="header-tools" style={links.length === 0 ? { marginLeft: 'auto' } : undefined}>
+        {user && (
+          <div className="user-chip">
+            <span className="user-chip__name">{user.display_name}</span>
+            <span className="user-chip__role">{user.role}</span>
           </div>
-        </div>
-      )}
-
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {user?.role === 'architect' && (
-          <li>
-            <Link to="/passport">My Passport</Link>
-          </li>
         )}
-        {user?.role === 'manager' && (
-          <li>
-            <Link to="/cohort">Cohort</Link>
-          </li>
+        <ThemeToggle />
+        {user && (
+          <Button variant="ghost" size="sm" onClick={handleLogout}>
+            Sign out
+          </Button>
         )}
-        {user?.role === 'admin' && (
-          <>
-            <li>
-              <Link to="/admin/users">Users</Link>
-            </li>
-            <li>
-              <Link to="/admin/catalog">Catalog</Link>
-            </li>
-          </>
-        )}
-      </ul>
-
-      {user && (
-        <button
-          onClick={handleLogout}
-          style={{
-            marginTop: '2rem',
-            padding: '0.5rem 1rem',
-            width: '100%',
-            cursor: 'pointer',
-          }}
-        >
-          Logout
-        </button>
-      )}
-    </nav>
+      </div>
+    </header>
   );
 }
-
-const navStyle: React.CSSProperties = {
-  width: '200px',
-  backgroundColor: '#f5f5f5',
-  padding: '1rem',
-  borderRight: '1px solid #ddd',
-  display: 'flex',
-  flexDirection: 'column',
-};

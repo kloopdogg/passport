@@ -7,11 +7,13 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="app-shell">
       <Nav />
-      <main style={{ flex: 1, padding: '2rem' }}>
-        {children}
-      </main>
+      <main className="page">{children}</main>
+      <footer className="app-footer">
+        <span>Passport · Field Guide for Architects</span>
+        <span>Collect your stamps · Chart your growth</span>
+      </footer>
     </div>
   );
 }
