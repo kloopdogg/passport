@@ -17,15 +17,16 @@ import { loginRequest } from './auth/msalConfig';
 import { getMe, setAuthToken } from './api/client';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
+import { MockAuthPage } from './pages/MockAuthPage';
 import { PassportPage } from './pages/PassportPage';
 import { CohortPage } from './pages/CohortPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function RoleRedirect() {
-  const isAuthenticated = useIsAuthenticated();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const isAuthenticated = mockAuthEnabled ? !!sessionStorage.getItem('mock_user') : useIsAuthenticated();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -35,7 +36,19 @@ function RoleRedirect() {
 
     async function loadUser() {
       try {
-        const data = await getMe();
+        let data;
+        if (mockAuthEnabled) {
+          const mockUserStr = sessionStorage.getItem('mock_user');
+          data = mockUserStr ? JSON.parse(mockUserStr) : null;
+        } else {
+          data = await getMe();
+        }
+
+        if (!data) {
+          navigate('/login');
+          return;
+        }
+
         if (data.role === 'architect') {
           navigate('/passport');
         } else if (data.role === 'manager') {
@@ -87,7 +100,7 @@ function AuthWrapper() {
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useIsAuthenticated();
+  const isAuthenticated = mockAuthEnabled ? !!sessionStorage.getItem('mock_user') : useIsAuthenticated();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" />;
@@ -96,64 +109,83 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <Layout>{children}</Layout>;
 }
 
+const mockAuthEnabled = import.meta.env.VITE_MOCK_AUTH === 'true';
+
+function AppRoutes() {
+  const loginElement = mockAuthEnabled ? <MockAuthPage /> : <LoginPage />;
+
+  return (
+    <Routes>
+      <Route path="/login" element={loginElement} />
+      <Route path="/" element={<RoleRedirect />} />
+      <Route
+        path="/passport"
+        element={
+          <ProtectedRoute>
+            <PassportPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/cohort"
+        element={
+          <ProtectedRoute>
+            <CohortPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/cohort/:architectId"
+        element={
+          <ProtectedRoute>
+            <div>Architect Passport (Phase 9)</div>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute>
+            <AdminUsersPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/catalog"
+        element={
+          <ProtectedRoute>
+            <div>Admin Catalog (Phase 10)</div>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/catalog/:stampId"
+        element={
+          <ProtectedRoute>
+            <div>Edit Stamp (Phase 10)</div>
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
+
 export default function App() {
+  if (mockAuthEnabled) {
+    return (
+      <Router>
+        <AuthWrapper />
+        <AppRoutes />
+      </Router>
+    );
+  }
+
   return (
     <Router>
       <MsalAuthenticationTemplate interactionType={InteractionType.Redirect} authenticationRequest={loginRequest} errorComponent={() => <LoginPage />}>
         <AuthWrapper />
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<RoleRedirect />} />
-          <Route
-            path="/passport"
-            element={
-              <ProtectedRoute>
-                <PassportPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/cohort"
-            element={
-              <ProtectedRoute>
-                <CohortPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/cohort/:architectId"
-            element={
-              <ProtectedRoute>
-                <div>Architect Passport (Phase 9)</div>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedRoute>
-                <AdminUsersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/catalog"
-            element={
-              <ProtectedRoute>
-                <div>Admin Catalog (Phase 10)</div>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/catalog/:stampId"
-            element={
-              <ProtectedRoute>
-                <div>Edit Stamp (Phase 10)</div>
-              </ProtectedRoute>
-            }
-          />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <AppRoutes />
       </MsalAuthenticationTemplate>
     </Router>
   );

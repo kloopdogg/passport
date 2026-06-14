@@ -1,19 +1,30 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useMsal } from '@azure/msal-react';
 import { useEffect, useState } from 'react';
 import { getMe, clearAuthToken } from '../api/client';
 import type { User } from '../types';
 
+const mockAuthEnabled = import.meta.env.VITE_MOCK_AUTH === 'true';
+
 export function Nav() {
   const { accounts, instance } = useMsal();
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (accounts.length > 0) {
-      loadUser();
-    } else {
+    if (mockAuthEnabled) {
+      const mockUserStr = sessionStorage.getItem('mock_user');
+      if (mockUserStr) {
+        setUser(JSON.parse(mockUserStr));
+      }
       setLoading(false);
+    } else {
+      if (accounts.length > 0) {
+        loadUser();
+      } else {
+        setLoading(false);
+      }
     }
   }, [accounts]);
 
@@ -30,7 +41,12 @@ export function Nav() {
 
   function handleLogout() {
     clearAuthToken();
-    instance.logoutPopup();
+    if (mockAuthEnabled) {
+      sessionStorage.removeItem('mock_user');
+      navigate('/login');
+    } else {
+      instance.logoutPopup();
+    }
   }
 
   if (loading) {
