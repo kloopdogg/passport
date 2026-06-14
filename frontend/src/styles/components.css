@@ -1,0 +1,813 @@
+/* ============================================================================
+   Passport — Component styles
+   Shared UI primitives + app shell + passport-specific chrome.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease,
+    transform var(--t-fast) ease, box-shadow var(--t-fast) ease, color var(--t-fast) ease;
+}
+.btn:hover {
+  text-decoration: none;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-sm);
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--shadow);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-h);
+  border-color: var(--border-strong);
+}
+.btn--ghost:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  border-color: var(--accent);
+}
+
+.btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn--danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn--sm {
+  padding: 0.45rem 0.8rem;
+  font-size: var(--fs-sm);
+}
+
+/* -------------------------------------------------------------------- Card */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+.card--raised {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ------------------------------------------------------------------- Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--badge-color, var(--accent)) 45%, transparent);
+  color: var(--badge-color, var(--accent));
+  background: color-mix(in srgb, var(--badge-color, var(--accent)) 13%, transparent);
+}
+[data-theme='dark'] .badge {
+  background: rgba(180, 180, 180, 0.18);
+  border-color: color-mix(in srgb, var(--badge-color, var(--accent)) 55%, transparent);
+}
+
+/* --------------------------------------------------------------- Form fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field > label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-h);
+}
+.input,
+.textarea,
+.select {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--text-h);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+
+/* ------------------------------------------------------------------- Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 14, 6, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 50;
+  animation: fade-rise var(--t-med) var(--ease-out);
+}
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 1.6rem;
+}
+.modal__title {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-lg);
+}
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+/* ============================================================ App shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.85rem clamp(1rem, 4vw, 2.5rem);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand__seal {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px dashed var(--gold);
+  color: var(--gold);
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  transform: rotate(-8deg);
+}
+.brand__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+  color: var(--text-h);
+  line-height: 1;
+}
+.brand__sub {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+/* Nav links styled as travel-log / stamped ticket entries */
+.nav-link {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: color var(--t-fast) ease, background var(--t-fast) ease;
+}
+.nav-link:hover {
+  color: var(--text-h);
+  background: var(--surface-sunken);
+  text-decoration: none;
+}
+.nav-link.is-active {
+  color: var(--accent);
+}
+.nav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 5px,
+    transparent 5px 9px
+  );
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.user-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.user-chip__name {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--text-h);
+}
+.user-chip__role {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Theme toggle */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text-h);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease,
+    transform var(--t-fast) ease;
+}
+.theme-toggle:hover {
+  border-color: var(--gold);
+  transform: rotate(-12deg);
+}
+
+/* Page area — the open passport page */
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+.page__header {
+  margin-bottom: 1.75rem;
+}
+.page__header h1 {
+  margin: 0.25rem 0 0;
+}
+
+.app-footer {
+  border-top: 1px dashed var(--border-strong);
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* ====================================================== Tier crest */
+.tier-crest {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  animation: crest-in var(--t-med) var(--ease-stamp);
+}
+.crest-medallion {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.7rem;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.35), transparent 55%),
+    var(--crest-color, var(--accent));
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.4),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+    0 0 0 4px color-mix(in srgb, var(--crest-color, var(--accent)) 22%, transparent),
+    var(--shadow);
+}
+/* dashed laurel ring around the crest */
+.crest-medallion::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.55);
+}
+.crest-medallion.is-summit {
+  animation: summit-glow 2.8s ease-in-out infinite;
+}
+.tier-crest__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--text-h);
+  line-height: 1.05;
+}
+.tier-crest__meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+/* ============================================== Travel-route progress */
+.route {
+  margin: 1.75rem 0 0.5rem;
+}
+.route__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.4rem;
+}
+.route__label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.route__label strong {
+  color: var(--text-h);
+}
+.route__remaining {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.route-track {
+  /* inset the end milestones so the first/last dots + labels clear the card edges */
+  --route-inset: clamp(48px, 6%, 80px);
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--route-inset);
+}
+/* the dotted travel line behind the milestones */
+.route-track::before {
+  content: '';
+  position: absolute;
+  left: var(--route-inset);
+  right: var(--route-inset);
+  top: 9px;
+  height: 0;
+  border-top: 2px dashed var(--border-strong);
+}
+/* the traveled portion of the line */
+.route-track__progress {
+  position: absolute;
+  left: var(--route-inset);
+  top: 9px;
+  height: 0;
+  border-top: 2px dashed var(--accent);
+  transition: width var(--t-med) var(--ease-out);
+}
+
+.milestone {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  width: 0;
+}
+.milestone__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  transition: all var(--t-med) var(--ease-out);
+}
+.milestone.is-reached .milestone__dot {
+  border-color: var(--tier-c);
+  background: var(--tier-c);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tier-c) 20%, transparent);
+}
+.milestone.is-current .milestone__dot {
+  width: 26px;
+  height: 26px;
+  border-width: 3px;
+  border-color: var(--tier-c);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tier-c) 24%, transparent);
+}
+.milestone__pin {
+  position: absolute;
+  top: -22px;
+  font-size: 1rem;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.milestone__label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-align: center;
+}
+.milestone.is-current .milestone__label,
+.milestone.is-reached .milestone__label {
+  color: var(--text-h);
+}
+.milestone__thresh {
+  font-size: 0.58rem;
+  color: var(--text-faint);
+}
+
+/* summit (max tier) banner */
+.summit-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* ============================================== Stamp grid + medallion */
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.6rem 1.2rem;
+  margin-top: 0.5rem;
+}
+
+.stamp {
+  --rest-rot: 0deg;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: center;
+  cursor: default;
+}
+/* The uploaded artwork is the stamp itself — no frame, just the image landing
+   on the paper with the ink-press entrance and a soft drop shadow. */
+.stamp__art {
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--rest-rot));
+  transition: transform var(--t-med) var(--ease-out), filter var(--t-med) var(--ease-out);
+  animation: ink-press 0.7s var(--ease-stamp) backwards;
+  animation-delay: var(--press-delay, 0s);
+}
+.stamp:hover .stamp__art {
+  transform: rotate(0deg) translateY(-5px) scale(1.06);
+}
+.stamp__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(58, 44, 26, 0.30)) saturate(0.97);
+  transition: filter var(--t-med) var(--ease-out);
+}
+.stamp:hover .stamp__img {
+  filter: drop-shadow(0 9px 13px rgba(58, 44, 26, 0.34)) saturate(1.08);
+}
+/* fallback only when the image can't be loaded */
+.stamp__fallback {
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--stamp-c) 16%, transparent);
+  color: var(--stamp-c);
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 600;
+}
+.stamp__title {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--text-h);
+  line-height: 1.2;
+}
+.stamp__cat {
+  --badge-color: var(--stamp-c);
+}
+
+/* ---------------------------------------------------------- Empty state */
+.empty-state {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  border: 2px dashed var(--border-dashed);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+.empty-state__seal {
+  font-size: 2.4rem;
+  opacity: 0.5;
+  margin-bottom: 0.75rem;
+}
+.empty-state__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-h);
+  margin-bottom: 0.4rem;
+}
+.empty-state__body {
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  max-width: 32ch;
+  margin: 0 auto;
+}
+
+/* ------------------------------------------------------------- feedback */
+.alert {
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.alert--error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+}
+
+/* Loading skeleton shimmer */
+.spinner {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.1em;
+}
+
+/* ---------------------------------------------------- Centered auth pages */
+.auth-screen {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+.auth-card h1 {
+  font-size: var(--fs-xl);
+  margin-bottom: 0.5rem;
+}
+.role-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1.5rem 0;
+  text-align: left;
+}
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--t-fast) ease, background var(--t-fast) ease;
+}
+.role-option:hover {
+  border-color: var(--accent);
+  background: var(--surface-sunken);
+}
+.role-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* ---------------------------------------------------------- Data table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-base);
+}
+.data-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 1rem 0.75rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  padding-left: 0;
+}
+.data-table th:last-child,
+.data-table td:last-child {
+  padding-right: 0;
+}
+.data-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.data-table__row--clickable {
+  cursor: pointer;
+  transition: background var(--t-fast) ease;
+}
+.data-table__row--clickable:hover td {
+  background: var(--surface-sunken);
+}
+
+/* Name + meta in table cells */
+.table-name {
+  font-weight: 600;
+  color: var(--text-h);
+}
+.table-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+.table-count {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* Tier mini badge for tables */
+.tier-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tier-mini__num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tier-c, var(--accent));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tier-mini__name {
+  font-size: var(--fs-sm);
+  color: var(--text-h);
+}
+
+/* Back navigation link */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 1.25rem;
+  cursor: pointer;
+  transition: color var(--t-fast) ease;
+}
+.back-link:hover {
+  color: var(--accent);
+}
+
+/* Success alert */
+.alert--success {
+  color: #2d7d52;
+  background: color-mix(in srgb, #2d7d52 10%, transparent);
+  border: 1px solid color-mix(in srgb, #2d7d52 35%, transparent);
+}
+[data-theme='dark'] .alert--success {
+  color: #5ecf8e;
+  background: color-mix(in srgb, #5ecf8e 10%, transparent);
+  border-color: color-mix(in srgb, #5ecf8e 30%, transparent);
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .app-nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .user-chip {
+    display: none;
+  }
+  /* avoid label collisions on a narrow route — keep only the current stop labelled */
+  .milestone__label {
+    display: none;
+  }
+  .milestone.is-current .milestone__label {
+    display: block;
+  }
+}
