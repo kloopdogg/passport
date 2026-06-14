@@ -20,7 +20,10 @@ import { LoginPage } from './pages/LoginPage';
 import { MockAuthPage } from './pages/MockAuthPage';
 import { PassportPage } from './pages/PassportPage';
 import { CohortPage } from './pages/CohortPage';
+import { ArchitectPassportPage } from './pages/ArchitectPassportPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
+import { AdminCatalogPage } from './pages/AdminCatalogPage';
+import { AdminStampEditPage } from './pages/AdminStampEditPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function RoleRedirect() {
@@ -138,7 +141,7 @@ function AppRoutes() {
         path="/cohort/:architectId"
         element={
           <ProtectedRoute>
-            <div>Architect Passport (Phase 9)</div>
+            <ArchitectPassportPage />
           </ProtectedRoute>
         }
       />
@@ -154,7 +157,7 @@ function AppRoutes() {
         path="/admin/catalog"
         element={
           <ProtectedRoute>
-            <div>Admin Catalog (Phase 10)</div>
+            <AdminCatalogPage />
           </ProtectedRoute>
         }
       />
@@ -162,7 +165,7 @@ function AppRoutes() {
         path="/admin/catalog/:stampId"
         element={
           <ProtectedRoute>
-            <div>Edit Stamp (Phase 10)</div>
+            <AdminStampEditPage />
           </ProtectedRoute>
         }
       />
