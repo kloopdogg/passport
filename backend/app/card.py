@@ -9,6 +9,7 @@ identical on local macOS dev and the Linux App Service in production.
 """
 
 import io
+import math
 import random
 import uuid as _uuid_mod
 from datetime import date
@@ -121,26 +122,26 @@ def _tracked_width(text, font, tracking=0.0) -> float:
     return sum(font.getlength(ch) + tracking for ch in text) - tracking if text else 0.0
 
 
-def _paper() -> Image.Image:
+def _paper(card_h: int = CARD_H) -> Image.Image:
     """Parchment base with a gentle vertical gradient, vignette, and flecks."""
     # vertical gradient: build one column, then stretch (fast, no per-pixel loop)
-    grad = Image.new("RGB", (1, CARD_H))
+    grad = Image.new("RGB", (1, card_h))
     gp = grad.load()
-    for y in range(CARD_H):
-        t = y / CARD_H
+    for y in range(card_h):
+        t = y / card_h
         gp[0, y] = (
             int(PAPER_HI[0] + (PAPER_LO[0] - PAPER_HI[0]) * t),
             int(PAPER_HI[1] + (PAPER_LO[1] - PAPER_HI[1]) * t),
             int(PAPER_HI[2] + (PAPER_LO[2] - PAPER_HI[2]) * t),
         )
-    card = grad.resize((CARD_W, CARD_H)).convert("RGBA")
+    card = grad.resize((CARD_W, card_h)).convert("RGBA")
 
     # corner vignette
-    vig = Image.new("L", (CARD_W, CARD_H), 0)
+    vig = Image.new("L", (CARD_W, card_h), 0)
     vd = ImageDraw.Draw(vig)
-    vd.ellipse([-260, -200, CARD_W + 260, CARD_H + 200], fill=255)
+    vd.ellipse([-260, -200, CARD_W + 260, card_h + 200], fill=255)
     vig = ImageOps.invert(vig).filter(ImageFilter.GaussianBlur(120))
-    shade = Image.new("RGBA", (CARD_W, CARD_H), (120, 86, 40, 0))
+    shade = Image.new("RGBA", (CARD_W, card_h), (120, 86, 40, 0))
     shade.putalpha(vig.point(lambda v: int(v * 0.28)))
     card = Image.alpha_composite(card, shade)
 
@@ -150,7 +151,7 @@ def _paper() -> Image.Image:
     rng = random.Random(7)
     fleck = ImageDraw.Draw(card)
     for _ in range(240):
-        fx, fy = rng.randint(0, CARD_W), rng.randint(0, CARD_H)
+        fx, fy = rng.randint(0, CARD_W), rng.randint(0, card_h)
         tone = rng.randint(16, 30)
         fleck.ellipse(
             [fx, fy, fx + 1, fy + 1],
@@ -159,18 +160,18 @@ def _paper() -> Image.Image:
 
     # Clip the parchment to the card "page" so everything outside the frame is
     # transparent (prints clean on white; sits cleanly on any background).
-    base = Image.new("RGBA", (CARD_W, CARD_H), (0, 0, 0, 0))
+    base = Image.new("RGBA", (CARD_W, card_h), (0, 0, 0, 0))
     page = MARGIN - 2
-    mask = Image.new("L", (CARD_W, CARD_H), 0)
-    ImageDraw.Draw(mask).rectangle([page, page, CARD_W - page, CARD_H - page], fill=255)
+    mask = Image.new("L", (CARD_W, card_h), 0)
+    ImageDraw.Draw(mask).rectangle([page, page, CARD_W - page, card_h - page], fill=255)
     base.paste(card, (0, 0), mask)
     return base
 
 
-def _draw_frame(draw) -> None:
-    draw.rectangle([MARGIN, MARGIN, CARD_W - MARGIN, CARD_H - MARGIN], outline=LEATHER, width=3)
+def _draw_frame(draw, card_h: int = CARD_H) -> None:
+    draw.rectangle([MARGIN, MARGIN, CARD_W - MARGIN, card_h - MARGIN], outline=LEATHER, width=3)
     inset = MARGIN + 8
-    draw.rectangle([inset, inset, CARD_W - inset, CARD_H - inset], outline=BRASS, width=1)
+    draw.rectangle([inset, inset, CARD_W - inset, card_h - inset], outline=BRASS, width=1)
     # corner diamonds
     for cx, cy in [
         (inset, inset),
@@ -300,9 +301,17 @@ def generate_card(
     count = len(stamp_images)
     location_code = work_location or "IN-O"
 
-    card = _paper()
+    # Dynamic card height: panel grows to fit all stamp rows; MRZ shifts down.
+    cols = max(1, (PANEL_X1 - PANEL_X0) // SLOT_W)
+    num_rows = max(1, math.ceil(count / cols)) if count > 0 else 1
+    panel_bottom = PANEL_Y0 + num_rows * SLOT_H + 20
+    mrz_top = panel_bottom + 6
+    mrz_bottom = mrz_top + 54
+    card_h = max(CARD_H, mrz_bottom + MARGIN + 10)
+
+    card = _paper(card_h)
     draw = ImageDraw.Draw(card)
-    _draw_frame(draw)
+    _draw_frame(draw, card_h)
 
     left = MARGIN + 28  # 50
 
@@ -335,7 +344,7 @@ def generate_card(
 
     # ---- visas & stamps panel
     _tracked(draw, left + 2, 364, "VISAS & STAMPS COLLECTED", _mono(14, 600), INK_FAINT, tracking=3.0)
-    panel = [left, 388, right, 602]
+    panel = [left, 388, right, panel_bottom]
     draw.rounded_rectangle(panel, radius=10, fill=(*PAPER_HI, 255), outline=RULE_FAINT, width=1)
     for ly in range(panel[1] + 38, panel[3], 40):  # ledger rules
         draw.line([(panel[0] + 14, ly), (panel[2] - 14, ly)], fill=RULE_FAINT, width=1)
@@ -349,11 +358,11 @@ def generate_card(
         for img_bytes, (cx, cy, rot) in zip(stamp_images, stamp_positions(architect_id, count)):
             _paste_stamp(card, img_bytes, cx, cy, rot)
 
-    # ---- MRZ footer (kept fully inside the inner frame border at y=670)
-    draw.rounded_rectangle([left, 608, right, 662], radius=6, fill=(*PAPER_LO, 255))
+    # ---- MRZ footer
+    draw.rounded_rectangle([left, mrz_top, right, mrz_bottom], radius=6, fill=(*PAPER_LO, 255))
     l1, l2 = _mrz(architect_name, tier_name, str(architect_id))
-    _tracked(draw, left + 16, 614, l1, _mono(17, 500), INK_SOFT, tracking=1.6)
-    _tracked(draw, left + 16, 636, l2, _mono(17, 500), INK_SOFT, tracking=1.6)
+    _tracked(draw, left + 16, mrz_top + 6, l1, _mono(17, 500), INK_SOFT, tracking=1.6)
+    _tracked(draw, left + 16, mrz_top + 28, l2, _mono(17, 500), INK_SOFT, tracking=1.6)
 
     buf = io.BytesIO()
     card.save(buf, format="PNG")
